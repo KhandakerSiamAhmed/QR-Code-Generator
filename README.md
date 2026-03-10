@@ -2,6 +2,10 @@
 
 A simple frontend web application to generate customizable QR codes. 
 
+## Live Demo
+
+🚀 **[Visit the Website](https://khandakersiamahmed.github.io/QR-Code-Generator/)** directly to start generating your QR codes!
+
 ## Features
 
 - Dynamic QR code generation.
