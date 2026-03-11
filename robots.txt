@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://khandakersiamahmed.github.io/QR-Code-Generator/sitemap.xml
