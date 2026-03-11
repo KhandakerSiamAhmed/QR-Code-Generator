@@ -1,1235 +1,1881 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Free, fully local, and customizable QR Code Generator. Create beautiful QR codes with logos, custom colors, and various data formats." />
   <title>QR Code Generator Pro</title>
+  <link rel="icon"
+    href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%236366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><path d="M14 14h.01M14 17h.01M17 14h.01M17 17h.01M20 14h.01M20 17h.01M20 20h.01M17 20h.01M14 20h.01" /></svg>' />
   <script src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
   <style>
     /* ─── CSS Variables ─────────────────────────────────── */
     :root {
-      --bg:        #0f172a;
-      --surface:   #1e293b;
-      --surface2:  #273548;
-      --border:    #334155;
-      --text:      #f1f5f9;
-      --text2:     #94a3b8;
-      --accent:    #6366f1;
-      --accent-h:  #4f46e5;
-      --success:   #10b981;
-      --danger:    #ef4444;
-      --r:         10px;
-      --tr:        .18s ease;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface2: #273548;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text2: #94a3b8;
+      --accent: #6366f1;
+      --accent-h: #4f46e5;
+      --success: #10b981;
+      --danger: #ef4444;
+      --r: 10px;
+      --tr: .18s ease;
     }
+
     .light {
-      --bg:       #f0f4ff;
-      --surface:  #ffffff;
+      --bg: #f0f4ff;
+      --surface: #ffffff;
       --surface2: #e8edf8;
-      --border:   #c8d0e7;
-      --text:     #1e293b;
-      --text2:    #64748b;
+      --border: #c8d0e7;
+      --text: #1e293b;
+      --text2: #64748b;
     }
 
     /* ─── Reset ─────────────────────────────────────────── */
-    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
-    body {
-      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-      background:var(--bg); color:var(--text);
-      min-height:100vh; transition:background var(--tr),color var(--tr);
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
     }
-    a { color:var(--accent); }
-    input,select,textarea,button { font-family:inherit; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background var(--tr), color var(--tr);
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      font-family: inherit;
+    }
 
     /* ─── Header ─────────────────────────────────────────── */
     header {
-      display:flex; align-items:center; justify-content:space-between;
-      padding:16px 24px;
-      background:var(--surface);
-      border-bottom:1px solid var(--border);
-      position:sticky; top:0; z-index:100;
-      backdrop-filter:blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(8px);
     }
-    .logo { display:flex; align-items:center; gap:10px; }
-    .logo svg { color:var(--accent); }
-    .logo h1 { font-size:1.25rem; font-weight:700; letter-spacing:-.01em; }
-    .logo span { color:var(--accent); }
-    .header-actions { display:flex; gap:10px; align-items:center; }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo svg {
+      color: var(--accent);
+    }
+
+    .logo h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -.01em;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
     #themeToggle {
-      background:var(--surface2); border:1px solid var(--border);
-      color:var(--text); border-radius:8px; padding:6px 12px;
-      cursor:pointer; font-size:.85rem; transition:all var(--tr);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: .85rem;
+      transition: all var(--tr);
     }
-    #themeToggle:hover { background:var(--border); }
+
+    #themeToggle:hover {
+      background: var(--border);
+    }
 
     /* ─── Main Layout ─────────────────────────────────────── */
     main {
-      display:grid;
-      grid-template-columns:minmax(360px,480px) 1fr;
-      gap:24px;
-      padding:24px;
-      max-width:1200px;
-      margin:0 auto;
+      display: grid;
+      grid-template-columns: minmax(360px, 480px) 1fr;
+      gap: 24px;
+      padding: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
     }
+
     @media(max-width:860px) {
-      main { grid-template-columns:1fr; }
+      main {
+        display: flex;
+        flex-direction: column-reverse;
+        padding: 12px;
+        gap: 16px;
+      }
+
+      .preview-panel {
+        position: sticky;
+        top: 68px;
+        z-index: 90;
+      }
+
+      .preview-inner {
+        padding: 14px;
+        gap: 12px;
+      }
+
+      #qr-canvas-wrapper {
+        padding: 10px;
+        width: 100%;
+        max-width: 260px;
+        margin: 0 auto;
+      }
+
+      #qr-canvas-wrapper canvas {
+        width: 100% !important;
+        height: auto !important;
+      }
+
+      header {
+        padding: 12px;
+      }
+
+      .logo {
+        gap: 6px;
+      }
+
+      .logo h1 {
+        font-size: 1.1rem;
+      }
+
+      .header-actions .text-sm {
+        display: none;
+      }
+
+      .panel-body {
+        padding: 14px;
+      }
+
+      .style-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .row2 {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .type-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 6px;
+      }
+
+      .type-tabs::-webkit-scrollbar {
+        height: 2px;
+      }
+
+      .type-tabs::-webkit-scrollbar-thumb {
+        background: var(--accent);
+        border-radius: 10px;
+      }
+
+      .color-mode {
+        flex-wrap: wrap;
+      }
+
+      .color-mode-btn {
+        flex: 1 1 auto;
+        white-space: nowrap;
+        padding: 8px;
+      }
+
+      .download-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .dl-btn {
+        flex-direction: row;
+        padding: 10px;
+        justify-content: center;
+      }
+
+      .ec-buttons {
+        flex-wrap: wrap;
+      }
     }
 
     /* ─── Panel ───────────────────────────────────────────── */
     .panel {
-      background:var(--surface);
-      border:1px solid var(--border);
-      border-radius:var(--r);
-      overflow:hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
     }
+
     .panel-title {
-      padding:14px 18px;
-      font-size:.8rem; font-weight:600; letter-spacing:.06em;
-      text-transform:uppercase; color:var(--text2);
-      background:var(--surface2);
-      border-bottom:1px solid var(--border);
-      display:flex; align-items:center; gap:8px; cursor:pointer;
-      user-select:none;
+      padding: 14px 18px;
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--text2);
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
     }
+
     .panel-title .arrow {
-      margin-left:auto; transition:transform var(--tr);
-      font-size:.7rem;
+      margin-left: auto;
+      transition: transform var(--tr);
+      font-size: .7rem;
     }
-    .panel-title.open .arrow { transform:rotate(180deg); }
-    .panel-body { padding:16px 18px; }
-    .panel-body.collapsed { display:none; }
+
+    .panel-title.open .arrow {
+      transform: rotate(180deg);
+    }
+
+    .panel-body {
+      padding: 16px 18px;
+    }
+
+    .panel-body.collapsed {
+      display: none;
+    }
 
     /* ─── Form controls ──────────────────────────────────── */
-    .field { margin-bottom:14px; }
+    .field {
+      margin-bottom: 14px;
+    }
+
     label {
-      display:block; font-size:.8rem; font-weight:500;
-      color:var(--text2); margin-bottom:6px;
+      display: block;
+      font-size: .8rem;
+      font-weight: 500;
+      color: var(--text2);
+      margin-bottom: 6px;
     }
-    input[type=text], input[type=url], input[type=email],
-    input[type=tel], input[type=number], input[type=password],
-    select, textarea {
-      width:100%; padding:9px 12px;
-      background:var(--surface2); border:1px solid var(--border);
-      border-radius:8px; color:var(--text);
-      font-size:.9rem; outline:none;
-      transition:border-color var(--tr),box-shadow var(--tr);
+
+    input[type=text],
+    input[type=url],
+    input[type=email],
+    input[type=tel],
+    input[type=number],
+    input[type=password],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: .9rem;
+      outline: none;
+      transition: border-color var(--tr), box-shadow var(--tr);
     }
-    input:focus, select:focus, textarea:focus {
-      border-color:var(--accent);
-      box-shadow:0 0 0 3px rgba(99,102,241,.2);
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, .2);
     }
-    textarea { resize:vertical; min-height:80px; }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
     input[type=range] {
-      width:100%; accent-color:var(--accent); cursor:pointer;
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
     }
-    .range-row { display:flex; align-items:center; gap:10px; }
-    .range-row input { flex:1; }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .range-row input {
+      flex: 1;
+    }
+
     .range-val {
-      min-width:38px; text-align:right; font-size:.85rem;
-      color:var(--text2); font-variant-numeric:tabular-nums;
+      min-width: 38px;
+      text-align: right;
+      font-size: .85rem;
+      color: var(--text2);
+      font-variant-numeric: tabular-nums;
     }
 
     /* ─── Type selector tabs ─────────────────────────────── */
     .type-tabs {
-      display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
     }
+
     .type-tab {
-      padding:5px 12px;
-      background:var(--surface2); border:1px solid var(--border);
-      border-radius:20px; font-size:.78rem; font-weight:500;
-      cursor:pointer; color:var(--text2);
-      transition:all var(--tr);
+      padding: 5px 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: .78rem;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text2);
+      transition: all var(--tr);
     }
+
     .type-tab.active {
-      background:var(--accent); border-color:var(--accent);
-      color:#fff;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
     }
-    .type-tab:hover:not(.active) { border-color:var(--accent); color:var(--text); }
+
+    .type-tab:hover:not(.active) {
+      border-color: var(--accent);
+      color: var(--text);
+    }
 
     /* ─── Style buttons ──────────────────────────────────── */
     .style-grid {
-      display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
-      margin-bottom:4px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 4px;
     }
+
     .style-btn {
-      padding:8px 4px;
-      background:var(--surface2); border:2px solid var(--border);
-      border-radius:8px; cursor:pointer; color:var(--text2);
-      font-size:.72rem; font-weight:500;
-      display:flex; flex-direction:column; align-items:center; gap:6px;
-      transition:all var(--tr);
+      padding: 8px 4px;
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--text2);
+      font-size: .72rem;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--tr);
     }
-    .style-btn svg { width:30px; height:30px; }
+
+    .style-btn svg {
+      width: 30px;
+      height: 30px;
+    }
+
     .style-btn.active {
-      border-color:var(--accent); color:var(--accent);
-      background:rgba(99,102,241,.08);
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(99, 102, 241, .08);
     }
-    .style-btn:hover:not(.active) { border-color:var(--text2); color:var(--text); }
+
+    .style-btn:hover:not(.active) {
+      border-color: var(--text2);
+      color: var(--text);
+    }
 
     /* ─── Color section ──────────────────────────────────── */
-    .color-mode { display:flex; gap:8px; margin-bottom:10px; }
+    .color-mode {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
     .color-mode-btn {
-      flex:1; padding:6px; text-align:center;
-      background:var(--surface2); border:1px solid var(--border);
-      border-radius:6px; cursor:pointer; font-size:.78rem;
-      color:var(--text2); transition:all var(--tr);
+      flex: 1;
+      padding: 6px;
+      text-align: center;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: .78rem;
+      color: var(--text2);
+      transition: all var(--tr);
     }
-    .color-mode-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
-    .color-row { display:flex; gap:8px; align-items:center; }
+
+    .color-mode-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .color-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
     input[type=color] {
-      width:38px; height:38px; padding:2px;
-      border:1px solid var(--border); border-radius:6px;
-      background:var(--surface2); cursor:pointer; flex-shrink:0;
+      width: 38px;
+      height: 38px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface2);
+      cursor: pointer;
+      flex-shrink: 0;
     }
+
     .color-hex {
-      flex:1; padding:8px 10px;
-      background:var(--surface2); border:1px solid var(--border);
-      border-radius:6px; color:var(--text); font-size:.85rem;
+      flex: 1;
+      padding: 8px 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: .85rem;
     }
-    .grad-options { margin-top:8px; }
-    .grad-options .color-row + .color-row { margin-top:6px; }
-    .grad-type { display:flex; gap:6px; margin-bottom:8px; }
-    .grad-type label { cursor:pointer; display:flex; align-items:center; gap:4px; font-size:.8rem; color:var(--text); }
+
+    .grad-options {
+      margin-top: 8px;
+    }
+
+    .grad-options .color-row+.color-row {
+      margin-top: 6px;
+    }
+
+    .grad-type {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .grad-type label {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: .8rem;
+      color: var(--text);
+    }
 
     /* ─── Logo section ───────────────────────────────────── */
     .logo-upload {
-      border:2px dashed var(--border); border-radius:8px;
-      padding:20px; text-align:center; cursor:pointer;
-      transition:border-color var(--tr);
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color var(--tr);
     }
-    .logo-upload:hover { border-color:var(--accent); }
-    .logo-upload input { display:none; }
-    #logoPreview {
-      max-width:80px; max-height:80px; border-radius:6px;
-      display:none; margin:0 auto 8px;
-    }
-    .btn-remove {
-      background:rgba(239,68,68,.15); border:1px solid var(--danger);
-      color:var(--danger); border-radius:6px; padding:4px 12px;
-      cursor:pointer; font-size:.78rem; margin-top:8px;
-      transition:all var(--tr);
-    }
-    .btn-remove:hover { background:var(--danger); color:#fff; }
-    .auto-size-row {
-      display:flex; align-items:center; gap:10px; margin:10px 0;
-    }
-    .toggle {
-      position:relative; width:40px; height:22px; cursor:pointer;
-      flex-shrink:0;
-    }
-    .toggle input { opacity:0; width:0; height:0; }
-    .toggle-slider {
-      position:absolute; inset:0; background:var(--border);
-      border-radius:11px; transition:background var(--tr);
-    }
-    .toggle-slider::before {
-      content:''; position:absolute;
-      width:16px; height:16px; left:3px; top:3px;
-      background:#fff; border-radius:50%;
-      transition:transform var(--tr);
-    }
-    .toggle input:checked + .toggle-slider { background:var(--accent); }
-    .toggle input:checked + .toggle-slider::before { transform:translateX(18px); }
 
-    /* ─── Buttons ────────────────────────────────────────── */
-    .btn {
-      padding:10px 20px; border-radius:8px; border:none;
-      font-weight:600; font-size:.88rem; cursor:pointer;
-      transition:all var(--tr); display:inline-flex;
-      align-items:center; gap:8px;
+    .logo-upload:hover {
+      border-color: var(--accent);
     }
-    .btn-primary { background:var(--accent); color:#fff; }
-    .btn-primary:hover { background:var(--accent-h); transform:translateY(-1px); }
-    .btn-outline {
-      background:transparent; border:1px solid var(--border);
-      color:var(--text2);
+
+    .logo-upload input {
+      display: none;
     }
-    .btn-outline:hover { border-color:var(--accent); color:var(--accent); }
-    .btn-success { background:var(--success); color:#fff; }
-    .btn-success:hover { filter:brightness(1.1); transform:translateY(-1px); }
+
+    #logoPreview {
+      max-width: 80px;
+      max-height: 80px;
+      border-radius: 6px;
+      display: none;
+      margin: 0 auto 8px;
+    }
+
+    .btn-remove {
+      background: rgba(239, 68, 68, .15);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      border-radius: 6px;
+      padding: 4px 12px;
+      cursor: pointer;
+      font-size: .78rem;
+      margin-top: 8px;
+      transition: all var(--tr);
+    }
+
+    .btn-remove:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .auto-size-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .toggle {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 11px;
+      transition: background var(--tr);
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform var(--tr);
+    }
+
+    .toggle input:checked+.toggle-slider {
+      background: var(--accent);
+    }
+
+    .toggle input:checked+.toggle-slider::before {
+      transform: translateX(18px);
+    }
+
+
 
     /* ─── Download row ───────────────────────────────────── */
     .download-row {
-      display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
     }
+
     .dl-btn {
-      padding:12px 8px; border-radius:8px; border:1px solid var(--border);
-      background:var(--surface2); color:var(--text);
-      cursor:pointer; font-weight:600; font-size:.85rem;
-      transition:all var(--tr); text-align:center;
-      display:flex; flex-direction:column; align-items:center; gap:4px;
+      padding: 12px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: .85rem;
+      transition: all var(--tr);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
     }
-    .dl-btn .ext { font-size:1.1rem; font-weight:800; }
-    .dl-btn:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,.25); }
-    .dl-btn.svg-btn:hover { border-color:#f59e0b; color:#f59e0b; }
-    .dl-btn.png-btn:hover { border-color:var(--accent); color:var(--accent); }
-    .dl-btn.jpg-btn:hover { border-color:var(--success); color:var(--success); }
+
+    .dl-btn .ext {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .dl-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
+    }
+
+    .dl-btn.svg-btn:hover {
+      border-color: #f59e0b;
+      color: #f59e0b;
+    }
+
+    .dl-btn.png-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .dl-btn.jpg-btn:hover {
+      border-color: var(--success);
+      color: var(--success);
+    }
 
     /* ─── Preview panel ──────────────────────────────────── */
     .preview-panel {
-      position:sticky; top:80px; align-self:start;
+      position: sticky;
+      top: 80px;
+      align-self: start;
     }
+
     .preview-inner {
-      display:flex; flex-direction:column; align-items:center;
-      gap:20px; padding:28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 28px;
     }
+
     #qr-canvas-wrapper {
-      padding:20px;
-      background:white;
-      border-radius:12px;
-      box-shadow:0 8px 32px rgba(0,0,0,.3);
-      display:flex; align-items:center; justify-content:center;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
+
     #qr-canvas-wrapper.transparent-bg {
       background-image:
         repeating-conic-gradient(#c8c8c8 0% 25%, #fff 0% 50%);
-      background-size:14px 14px;
+      background-size: 14px 14px;
     }
-    #qr-canvas-wrapper canvas { display:block; }
+
+    #qr-canvas-wrapper canvas {
+      display: block;
+    }
+
     .preview-info {
-      text-align:center; color:var(--text2); font-size:.8rem;
-      line-height:1.6;
+      text-align: center;
+      color: var(--text2);
+      font-size: .8rem;
+      line-height: 1.6;
     }
-    .preview-info strong { color:var(--text); }
+
+    .preview-info strong {
+      color: var(--text);
+    }
+
     .preview-badge {
-      display:inline-flex; align-items:center; gap:4px;
-      padding:4px 10px; border-radius:20px;
-      background:rgba(16,185,129,.12); border:1px solid var(--success);
-      color:var(--success); font-size:.75rem; font-weight:600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(16, 185, 129, .12);
+      border: 1px solid var(--success);
+      color: var(--success);
+      font-size: .75rem;
+      font-weight: 600;
     }
 
     /* ─── EC Indicator ───────────────────────────────────── */
-    .ec-buttons { display:flex; gap:6px; }
-    .ec-btn {
-      flex:1; padding:7px 4px; text-align:center;
-      background:var(--surface2); border:1px solid var(--border);
-      border-radius:6px; cursor:pointer; font-size:.78rem; font-weight:600;
-      color:var(--text2); transition:all var(--tr);
+    .ec-buttons {
+      display: flex;
+      gap: 6px;
     }
-    .ec-btn.active { border-color:var(--accent); color:var(--accent); background:rgba(99,102,241,.1); }
+
+    .ec-btn {
+      flex: 1;
+      padding: 7px 4px;
+      text-align: center;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--text2);
+      transition: all var(--tr);
+    }
+
+    .ec-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(99, 102, 241, .1);
+    }
 
     /* ─── Separator ──────────────────────────────────────── */
-    hr { border:none; border-top:1px solid var(--border); margin:12px 0; }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 12px 0;
+    }
 
     /* ─── Scrollbar ──────────────────────────────────────── */
-    ::-webkit-scrollbar { width:6px; }
-    ::-webkit-scrollbar-track { background:var(--bg); }
-    ::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
 
     /* ─── Utility ────────────────────────────────────────── */
-    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .hidden { display:none !important; }
-    .text-sm { font-size:.8rem; color:var(--text2); }
-    small.hint { display:block; margin-top:4px; font-size:.73rem; color:var(--text2); }
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .text-sm {
+      font-size: .8rem;
+      color: var(--text2);
+    }
+
+    small.hint {
+      display: block;
+      margin-top: 4px;
+      font-size: .73rem;
+      color: var(--text2);
+    }
+
+    @media (max-width: 860px) {
+      main {
+        display: flex;
+        flex-direction: column-reverse;
+        padding: 12px;
+        gap: 16px;
+      }
+
+      .preview-panel {
+        position: sticky;
+        top: 68px;
+        z-index: 90;
+      }
+
+      .preview-inner {
+        padding: 14px;
+        gap: 12px;
+      }
+
+      #qr-canvas-wrapper {
+        padding: 10px;
+        width: 100%;
+        max-width: 260px;
+        margin: 0 auto;
+      }
+
+      #qr-canvas-wrapper canvas {
+        width: 100% !important;
+        height: auto !important;
+      }
+
+      header {
+        padding: 12px;
+      }
+
+      .logo {
+        gap: 6px;
+      }
+
+      .logo h1 {
+        font-size: 1.1rem;
+      }
+
+      .header-actions .text-sm {
+        display: none;
+      }
+
+      .panel-body {
+        padding: 14px;
+      }
+
+      .style-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .row2 {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .type-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 6px;
+      }
+
+      .type-tabs::-webkit-scrollbar {
+        height: 2px;
+      }
+
+      .type-tabs::-webkit-scrollbar-thumb {
+        background: var(--accent);
+        border-radius: 10px;
+      }
+
+      .color-mode {
+        flex-wrap: wrap;
+      }
+
+      .color-mode-btn {
+        flex: 1 1 auto;
+        white-space: nowrap;
+        padding: 8px;
+      }
+
+      .download-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .dl-btn {
+        flex-direction: row;
+        padding: 10px;
+        justify-content: center;
+      }
+
+      .ec-buttons {
+        flex-wrap: wrap;
+      }
+    }
   </style>
 </head>
+
 <body>
 
-<!-- ══════════════════════════════════════════════════════════
+  <!-- ══════════════════════════════════════════════════════════
      HEADER
 ═══════════════════════════════════════════════════════════ -->
-<header>
-  <div class="logo">
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-      <rect x="3" y="14" width="7" height="7"/>
-      <path d="M14 14h.01M14 17h.01M17 14h.01M17 17h.01M20 14h.01M20 17h.01M20 20h.01M17 20h.01M14 20h.01"/>
-    </svg>
-    <h1>QR Code <span>Generator</span></h1>
-  </div>
-  <div class="header-actions">
-    <span class="text-sm">100% Free &amp; Local</span>
-    <button id="themeToggle">☀ Light mode</button>
-  </div>
-</header>
+  <header>
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" />
+        <rect x="14" y="3" width="7" height="7" />
+        <rect x="3" y="14" width="7" height="7" />
+        <path d="M14 14h.01M14 17h.01M17 14h.01M17 17h.01M20 14h.01M20 17h.01M20 20h.01M17 20h.01M14 20h.01" />
+      </svg>
+      <h1>QR Code <span>Generator</span></h1>
+    </div>
+    <div class="header-actions">
+      <span class="text-sm">100% Free &amp; Local</span>
+      <button id="themeToggle" title="Toggle Light/Dark Mode" aria-label="Toggle Light/Dark Mode">☀ Light mode</button>
+    </div>
+  </header>
 
-<!-- ══════════════════════════════════════════════════════════
+  <!-- ══════════════════════════════════════════════════════════
      MAIN
 ═══════════════════════════════════════════════════════════ -->
-<main>
+  <main>
 
-  <!-- ── Left: Controls ── -->
-  <div id="controls">
+    <!-- ── Left: Controls ── -->
+    <div id="controls">
 
-    <!-- 1. Content -->
-    <div class="panel" style="margin-bottom:16px">
-      <div class="panel-title open" data-panel="content">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5l3 3L12 15l-4 1 1-4z"/></svg>
-        Content
-        <span class="arrow">▼</span>
+      <!-- 1. Content -->
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-title open" data-panel="content">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+            <path d="M18.5 2.5l3 3L12 15l-4 1 1-4z" />
+          </svg>
+          Content
+          <span class="arrow">▼</span>
+        </div>
+        <div class="panel-body" id="panel-content">
+          <div class="type-tabs">
+            <div class="type-tab active" data-type="url">URL</div>
+            <div class="type-tab" data-type="text">Text</div>
+            <div class="type-tab" data-type="email">Email</div>
+            <div class="type-tab" data-type="phone">Phone</div>
+            <div class="type-tab" data-type="sms">SMS</div>
+            <div class="type-tab" data-type="wifi">Wi-Fi</div>
+            <div class="type-tab" data-type="vcard">vCard</div>
+          </div>
+
+          <!-- URL -->
+          <div id="form-url" class="type-form">
+            <div class="field">
+              <label for="url-input">Website URL</label>
+              <input type="url" id="url-input" placeholder="https://example.com" value="https://example.com" />
+            </div>
+          </div>
+
+          <!-- Text -->
+          <div id="form-text" class="type-form hidden">
+            <div class="field">
+              <label for="text-input">Text Content</label>
+              <textarea id="text-input" placeholder="Enter any text..."></textarea>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div id="form-email" class="type-form hidden">
+            <div class="field">
+              <label for="email-addr">Email Address</label>
+              <input type="email" id="email-addr" placeholder="name@example.com" />
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="email-subject">Subject (optional)</label>
+                <input type="text" id="email-subject" placeholder="Hello!" />
+              </div>
+              <div class="field">
+                <label for="email-body">Body (optional)</label>
+                <textarea id="email-body" placeholder="Hi there..." style="min-height:40px"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phone -->
+          <div id="form-phone" class="type-form hidden">
+            <div class="field">
+              <label for="phone-input">Phone Number</label>
+              <input type="tel" id="phone-input" placeholder="+1 234 567 8900" />
+            </div>
+          </div>
+
+          <!-- SMS -->
+          <div id="form-sms" class="type-form hidden">
+            <div class="field">
+              <label for="sms-number">Phone Number</label>
+              <input type="tel" id="sms-number" placeholder="+1 234 567 8900" />
+            </div>
+            <div class="field">
+              <label for="sms-body">Message (optional)</label>
+              <textarea id="sms-body" placeholder="Enter message..." style="min-height:60px"></textarea>
+            </div>
+          </div>
+
+          <!-- WiFi -->
+          <div id="form-wifi" class="type-form hidden">
+            <div class="field">
+              <label for="wifi-ssid">Network Name (SSID)</label>
+              <input type="text" id="wifi-ssid" placeholder="MyNetwork" />
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="wifi-pass">Password</label>
+                <input type="password" id="wifi-pass" placeholder="password" />
+              </div>
+              <div class="field">
+                <label for="wifi-enc">Security</label>
+                <select id="wifi-enc">
+                  <option value="WPA">WPA/WPA2</option>
+                  <option value="WEP">WEP</option>
+                  <option value="nopass">None</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                <input type="checkbox" id="wifi-hidden" />
+                Hidden network
+              </label>
+            </div>
+          </div>
+
+          <!-- vCard -->
+          <div id="form-vcard" class="type-form hidden">
+            <div class="row2">
+              <div class="field"><label for="vc-first">First Name</label><input type="text" id="vc-first"
+                  placeholder="John" /></div>
+              <div class="field"><label for="vc-last">Last Name</label><input type="text" id="vc-last"
+                  placeholder="Doe" /></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="vc-phone">Phone</label><input type="tel" id="vc-phone"
+                  placeholder="+1 234 567 8900" />
+              </div>
+              <div class="field"><label for="vc-mobile">Mobile</label><input type="tel" id="vc-mobile"
+                  placeholder="+1 234 567 8900" />
+              </div>
+            </div>
+            <div class="field"><label for="vc-email">Email</label><input type="email" id="vc-email"
+                placeholder="name@example.com" />
+            </div>
+            <div class="row2">
+              <div class="field"><label for="vc-org">Organization</label><input type="text" id="vc-org"
+                  placeholder="Company" />
+              </div>
+              <div class="field"><label for="vc-title">Title / Role</label><input type="text" id="vc-title"
+                  placeholder="CEO" /></div>
+            </div>
+            <div class="field"><label for="vc-url">Website</label><input type="url" id="vc-url"
+                placeholder="https://example.com" />
+            </div>
+            <div class="field"><label for="vc-addr">Address</label><input type="text" id="vc-addr"
+                placeholder="123 Main St, City, Country" /></div>
+          </div>
+
+        </div>
       </div>
-      <div class="panel-body" id="panel-content">
-        <div class="type-tabs">
-          <div class="type-tab active" data-type="url">URL</div>
-          <div class="type-tab" data-type="text">Text</div>
-          <div class="type-tab" data-type="email">Email</div>
-          <div class="type-tab" data-type="phone">Phone</div>
-          <div class="type-tab" data-type="sms">SMS</div>
-          <div class="type-tab" data-type="wifi">Wi-Fi</div>
-          <div class="type-tab" data-type="vcard">vCard</div>
-        </div>
 
-        <!-- URL -->
-        <div id="form-url" class="type-form">
+      <!-- 2. QR Settings -->
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-title open" data-panel="settings">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.07 4.93l-1.42 1.42M4.93 4.93l1.42 1.42M4.93 19.07l1.42-1.42M19.07 19.07l-1.42-1.42M12 2v2M12 20v2M2 12h2M20 12h2" />
+          </svg>
+          QR Settings
+          <span class="arrow">▼</span>
+        </div>
+        <div class="panel-body" id="panel-settings">
           <div class="field">
-            <label>Website URL</label>
-            <input type="url" id="url-input" placeholder="https://example.com" value="https://example.com" />
+            <label for="qr-size">QR Code Size (px)</label>
+            <div class="range-row">
+              <input type="range" id="qr-size" min="200" max="1000" step="50" value="300" />
+              <span class="range-val" id="qr-size-val">300</span>
+            </div>
+            <small class="hint">Higher = better quality for PNG/JPG exports</small>
+          </div>
+          <div class="field">
+            <label for="qr-margin">Margin (px)</label>
+            <div class="range-row">
+              <input type="range" id="qr-margin" min="0" max="50" step="2" value="10" />
+              <span class="range-val" id="qr-margin-val">10</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Error Correction Level
+              <span class="text-sm" style="font-weight:400;margin-left:4px">(higher = larger logo possible)</span>
+            </label>
+            <div class="ec-buttons">
+              <div class="ec-btn" data-ec="L">L<br /><span style="font-weight:400;font-size:.65rem">7%</span></div>
+              <div class="ec-btn" data-ec="M">M<br /><span style="font-weight:400;font-size:.65rem">15%</span></div>
+              <div class="ec-btn active" data-ec="Q">Q<br /><span style="font-weight:400;font-size:.65rem">25%</span>
+              </div>
+              <div class="ec-btn" data-ec="H">H<br /><span style="font-weight:400;font-size:.65rem">30%</span></div>
+            </div>
           </div>
         </div>
+      </div>
 
-        <!-- Text -->
-        <div id="form-text" class="type-form hidden">
+      <!-- 3. Dot Style -->
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-title open" data-panel="dots">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="5" cy="5" r="2" />
+            <circle cx="12" cy="5" r="2" />
+            <circle cx="19" cy="5" r="2" />
+            <circle cx="5" cy="12" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="19" cy="12" r="2" />
+          </svg>
+          Dot Style &amp; Color
+          <span class="arrow">▼</span>
+        </div>
+        <div class="panel-body" id="panel-dots">
           <div class="field">
-            <label>Text Content</label>
-            <textarea id="text-input" placeholder="Enter any text..."></textarea>
+            <label>Dot Shape</label>
+            <div class="style-grid" id="dot-styles">
+              <button class="style-btn active" data-style="square">
+                <svg viewBox="0 0 30 30">
+                  <rect x="4" y="4" width="7" height="7" />
+                  <rect x="13" y="4" width="7" height="7" />
+                  <rect x="4" y="13" width="7" height="7" />
+                  <rect x="13" y="13" width="7" height="7" />
+                  <rect x="22" y="4" width="4" height="4" />
+                  <rect x="4" y="22" width="4" height="4" />
+                </svg>
+                Square
+              </button>
+              <button class="style-btn" data-style="rounded">
+                <svg viewBox="0 0 30 30">
+                  <rect x="4" y="4" width="7" height="7" rx="2" />
+                  <rect x="13" y="4" width="7" height="7" rx="2" />
+                  <rect x="4" y="13" width="7" height="7" rx="2" />
+                  <rect x="13" y="13" width="7" height="7" rx="2" />
+                </svg>
+                Rounded
+              </button>
+              <button class="style-btn" data-style="dots">
+                <svg viewBox="0 0 30 30">
+                  <circle cx="7.5" cy="7.5" r="3.5" />
+                  <circle cx="15" cy="7.5" r="3.5" />
+                  <circle cx="7.5" cy="15" r="3.5" />
+                  <circle cx="15" cy="15" r="3.5" />
+                  <circle cx="22.5" cy="7.5" r="3.5" />
+                </svg>
+                Dots
+              </button>
+              <button class="style-btn" data-style="classy">
+                <svg viewBox="0 0 30 30">
+                  <path d="M4,4 h6 v2 h-2 v2 h-4z" />
+                  <path d="M4,8 h2 v2 h4 v2 h-6z" />
+                  <rect x="13" y="4" width="7" height="7" />
+                </svg>
+                Classy
+              </button>
+              <button class="style-btn" data-style="classy-rounded">
+                <svg viewBox="0 0 30 30">
+                  <rect x="4" y="4" width="7" height="7" rx="3" />
+                  <rect x="13" y="4" width="7" height="7" rx="3" />
+                </svg>
+                Classy Round
+              </button>
+              <button class="style-btn" data-style="extra-rounded">
+                <svg viewBox="0 0 30 30">
+                  <rect x="4" y="4" width="7" height="7" rx="3.5" />
+                  <rect x="13" y="4" width="7" height="7" rx="3.5" />
+                  <rect x="4" y="13" width="7" height="7" rx="3.5" />
+                  <rect x="13" y="13" width="7" height="7" rx="3.5" />
+                </svg>
+                Extra Round
+              </button>
+            </div>
+          </div>
+          <hr />
+          <div class="field">
+            <label>Dot Color</label>
+            <div class="color-mode" id="dot-color-mode">
+              <div class="color-mode-btn active" data-mode="solid">Solid</div>
+              <div class="color-mode-btn" data-mode="linear">Linear Gradient</div>
+              <div class="color-mode-btn" data-mode="radial">Radial Gradient</div>
+            </div>
+            <!-- Solid -->
+            <div id="dot-solid">
+              <div class="color-row">
+                <input type="color" id="dot-color" value="#000000" />
+                <input type="text" class="color-hex" id="dot-color-hex" value="#000000" maxlength="7" />
+              </div>
+            </div>
+            <!-- Gradient -->
+            <div id="dot-gradient" class="grad-options hidden">
+              <div class="color-row">
+                <input type="color" id="dot-grad-c1" value="#6366f1" />
+                <input type="text" class="color-hex" id="dot-grad-c1-hex" value="#6366f1" maxlength="7" />
+              </div>
+              <div class="color-row" style="margin-top:6px">
+                <input type="color" id="dot-grad-c2" value="#10b981" />
+                <input type="text" class="color-hex" id="dot-grad-c2-hex" value="#10b981" maxlength="7" />
+              </div>
+              <div class="field" style="margin-top:8px" id="dot-grad-rotation-field">
+                <label>Rotation</label>
+                <div class="range-row">
+                  <input type="range" id="dot-grad-rotation" min="0" max="360" step="15" value="0" />
+                  <span class="range-val" id="dot-grad-rotation-val">0°</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
+      </div>
 
-        <!-- Email -->
-        <div id="form-email" class="type-form hidden">
-          <div class="field">
-            <label>Email Address</label>
-            <input type="email" id="email-addr" placeholder="name@example.com" />
-          </div>
+      <!-- 4. Corner Style -->
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-title" data-panel="corners">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 3 3 6 3" />
+            <polyline points="18 3 21 3 21 6" />
+            <polyline points="21 18 21 21 18 21" />
+            <polyline points="6 21 3 21 3 18" />
+          </svg>
+          Corner Style &amp; Color
+          <span class="arrow">▼</span>
+        </div>
+        <div class="panel-body collapsed" id="panel-corners">
           <div class="row2">
             <div class="field">
-              <label>Subject (optional)</label>
-              <input type="text" id="email-subject" placeholder="Hello!" />
+              <label for="corner-sq-style">Corner Square</label>
+              <select id="corner-sq-style">
+                <option value="square">Square</option>
+                <option value="extra-rounded">Extra Rounded</option>
+                <option value="dot">Dot</option>
+              </select>
             </div>
             <div class="field">
-              <label>Body (optional)</label>
-              <input type="text" id="email-body" placeholder="Hi there..." />
-            </div>
-          </div>
-        </div>
-
-        <!-- Phone -->
-        <div id="form-phone" class="type-form hidden">
-          <div class="field">
-            <label>Phone Number</label>
-            <input type="tel" id="phone-input" placeholder="+1 234 567 8900" />
-          </div>
-        </div>
-
-        <!-- SMS -->
-        <div id="form-sms" class="type-form hidden">
-          <div class="field">
-            <label>Phone Number</label>
-            <input type="tel" id="sms-number" placeholder="+1 234 567 8900" />
-          </div>
-          <div class="field">
-            <label>Message (optional)</label>
-            <textarea id="sms-body" placeholder="Enter message..." style="min-height:60px"></textarea>
-          </div>
-        </div>
-
-        <!-- WiFi -->
-        <div id="form-wifi" class="type-form hidden">
-          <div class="field">
-            <label>Network Name (SSID)</label>
-            <input type="text" id="wifi-ssid" placeholder="MyNetwork" />
-          </div>
-          <div class="row2">
-            <div class="field">
-              <label>Password</label>
-              <input type="password" id="wifi-pass" placeholder="password" />
-            </div>
-            <div class="field">
-              <label>Security</label>
-              <select id="wifi-enc">
-                <option value="WPA">WPA/WPA2</option>
-                <option value="WEP">WEP</option>
-                <option value="nopass">None</option>
+              <label for="corner-dot-style">Corner Dot</label>
+              <select id="corner-dot-style">
+                <option value="square">Square</option>
+                <option value="dot">Dot</option>
               </select>
             </div>
           </div>
           <div class="field">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-              <input type="checkbox" id="wifi-hidden" />
-              Hidden network
-            </label>
+            <label for="corner-sq-color">Corner Square Color</label>
+            <div class="color-row">
+              <input type="color" id="corner-sq-color" value="#000000" />
+              <input type="text" class="color-hex" id="corner-sq-color-hex" value="#000000" maxlength="7" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="corner-dot-color">Corner Dot Color</label>
+            <div class="color-row">
+              <input type="color" id="corner-dot-color" value="#000000" />
+              <input type="text" class="color-hex" id="corner-dot-color-hex" value="#000000" maxlength="7" />
+            </div>
           </div>
         </div>
-
-        <!-- vCard -->
-        <div id="form-vcard" class="type-form hidden">
-          <div class="row2">
-            <div class="field"><label>First Name</label><input type="text" id="vc-first" placeholder="John" /></div>
-            <div class="field"><label>Last Name</label><input type="text" id="vc-last" placeholder="Doe" /></div>
-          </div>
-          <div class="row2">
-            <div class="field"><label>Phone</label><input type="tel" id="vc-phone" placeholder="+1 234 567 8900" /></div>
-            <div class="field"><label>Mobile</label><input type="tel" id="vc-mobile" placeholder="+1 234 567 8900" /></div>
-          </div>
-          <div class="field"><label>Email</label><input type="email" id="vc-email" placeholder="name@example.com" /></div>
-          <div class="row2">
-            <div class="field"><label>Organization</label><input type="text" id="vc-org" placeholder="Company" /></div>
-            <div class="field"><label>Title / Role</label><input type="text" id="vc-title" placeholder="CEO" /></div>
-          </div>
-          <div class="field"><label>Website</label><input type="url" id="vc-url" placeholder="https://example.com" /></div>
-          <div class="field"><label>Address</label><input type="text" id="vc-addr" placeholder="123 Main St, City, Country" /></div>
-        </div>
-
       </div>
-    </div>
 
-    <!-- 2. QR Settings -->
-    <div class="panel" style="margin-bottom:16px">
-      <div class="panel-title open" data-panel="settings">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.42 1.42M4.93 4.93l1.42 1.42M4.93 19.07l1.42-1.42M19.07 19.07l-1.42-1.42M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
-        QR Settings
-        <span class="arrow">▼</span>
+      <!-- 5. Background -->
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-title" data-panel="background">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+          </svg>
+          Background
+          <span class="arrow">▼</span>
+        </div>
+        <div class="panel-body collapsed" id="panel-background">
+          <div class="field">
+            <label>Background Mode</label>
+            <div class="color-mode" id="bg-color-mode">
+              <div class="color-mode-btn active" data-mode="solid">Solid</div>
+              <div class="color-mode-btn" data-mode="linear">Linear Gradient</div>
+              <div class="color-mode-btn" data-mode="transparent">Transparent</div>
+            </div>
+            <div id="bg-solid">
+              <div class="color-row">
+                <input type="color" id="bg-color" value="#ffffff" />
+                <input type="text" class="color-hex" id="bg-color-hex" value="#ffffff" maxlength="7" />
+              </div>
+            </div>
+            <div id="bg-gradient" class="grad-options hidden">
+              <div class="color-row">
+                <input type="color" id="bg-grad-c1" value="#ffffff" />
+                <input type="text" class="color-hex" id="bg-grad-c1-hex" value="#ffffff" maxlength="7" />
+              </div>
+              <div class="color-row" style="margin-top:6px">
+                <input type="color" id="bg-grad-c2" value="#e0e7ff" />
+                <input type="text" class="color-hex" id="bg-grad-c2-hex" value="#e0e7ff" maxlength="7" />
+              </div>
+              <div class="field" style="margin-top:8px">
+                <label>Rotation</label>
+                <div class="range-row">
+                  <input type="range" id="bg-grad-rotation" min="0" max="360" step="15" value="0" />
+                  <span class="range-val" id="bg-grad-rotation-val">0°</span>
+                </div>
+              </div>
+            </div>
+            <div id="bg-transparent-note" class="hidden">
+              <small class="hint" style="color:var(--success)">Background will be transparent. Best used with SVG or PNG
+                exports.</small>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="panel-body" id="panel-settings">
-        <div class="field">
-          <label>QR Code Size (px)</label>
-          <div class="range-row">
-            <input type="range" id="qr-size" min="200" max="1000" step="50" value="300" />
-            <span class="range-val" id="qr-size-val">300</span>
-          </div>
-          <small class="hint">Higher = better quality for PNG/JPG exports</small>
+
+      <!-- 6. Logo -->
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-title" data-panel="logo">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <polyline points="21 15 16 10 5 21" />
+          </svg>
+          Logo / Image
+          <span class="arrow">▼</span>
         </div>
-        <div class="field">
-          <label>Margin (px)</label>
-          <div class="range-row">
-            <input type="range" id="qr-margin" min="0" max="50" step="2" value="10" />
-            <span class="range-val" id="qr-margin-val">10</span>
-          </div>
-        </div>
-        <div class="field">
-          <label>Error Correction Level
-            <span class="text-sm" style="font-weight:400;margin-left:4px">(higher = larger logo possible)</span>
+        <div class="panel-body collapsed" id="panel-logo">
+          <label class="logo-upload" id="logo-upload-area">
+            <input type="file" id="logo-file" accept="image/*" />
+            <img id="logoPreview" alt="Logo preview" />
+            <div id="logo-placeholder">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                style="margin:0 auto 8px;display:block;opacity:.5">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <div style="font-size:.85rem;color:var(--text2)">Click or drag to upload logo</div>
+              <div style="font-size:.72rem;color:var(--text2);margin-top:4px">PNG, JPG, SVG, WebP</div>
+            </div>
+            <button id="logo-remove" class="btn-remove hidden" onclick="removeLogo(event)">✕ Remove Logo</button>
           </label>
-          <div class="ec-buttons">
-            <div class="ec-btn" data-ec="L">L<br/><span style="font-weight:400;font-size:.65rem">7%</span></div>
-            <div class="ec-btn" data-ec="M">M<br/><span style="font-weight:400;font-size:.65rem">15%</span></div>
-            <div class="ec-btn active" data-ec="Q">Q<br/><span style="font-weight:400;font-size:.65rem">25%</span></div>
-            <div class="ec-btn" data-ec="H">H<br/><span style="font-weight:400;font-size:.65rem">30%</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <!-- 3. Dot Style -->
-    <div class="panel" style="margin-bottom:16px">
-      <div class="panel-title open" data-panel="dots">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-        Dot Style &amp; Color
-        <span class="arrow">▼</span>
-      </div>
-      <div class="panel-body" id="panel-dots">
-        <div class="field">
-          <label>Dot Shape</label>
-          <div class="style-grid" id="dot-styles">
-            <button class="style-btn active" data-style="square">
-              <svg viewBox="0 0 30 30"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/><rect x="22" y="4" width="4" height="4"/><rect x="4" y="22" width="4" height="4"/></svg>
-              Square
-            </button>
-            <button class="style-btn" data-style="rounded">
-              <svg viewBox="0 0 30 30"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
-              Rounded
-            </button>
-            <button class="style-btn" data-style="dots">
-              <svg viewBox="0 0 30 30"><circle cx="7.5" cy="7.5" r="3.5"/><circle cx="15" cy="7.5" r="3.5"/><circle cx="7.5" cy="15" r="3.5"/><circle cx="15" cy="15" r="3.5"/><circle cx="22.5" cy="7.5" r="3.5"/></svg>
-              Dots
-            </button>
-            <button class="style-btn" data-style="classy">
-              <svg viewBox="0 0 30 30"><path d="M4,4 h6 v2 h-2 v2 h-4z"/><path d="M4,8 h2 v2 h4 v2 h-6z"/><rect x="13" y="4" width="7" height="7"/></svg>
-              Classy
-            </button>
-            <button class="style-btn" data-style="classy-rounded">
-              <svg viewBox="0 0 30 30"><rect x="4" y="4" width="7" height="7" rx="3"/><rect x="13" y="4" width="7" height="7" rx="3"/></svg>
-              Classy Round
-            </button>
-            <button class="style-btn" data-style="extra-rounded">
-              <svg viewBox="0 0 30 30"><rect x="4" y="4" width="7" height="7" rx="3.5"/><rect x="13" y="4" width="7" height="7" rx="3.5"/><rect x="4" y="13" width="7" height="7" rx="3.5"/><rect x="13" y="13" width="7" height="7" rx="3.5"/></svg>
-              Extra Round
-            </button>
-          </div>
-        </div>
-        <hr/>
-        <div class="field">
-          <label>Dot Color</label>
-          <div class="color-mode" id="dot-color-mode">
-            <div class="color-mode-btn active" data-mode="solid">Solid</div>
-            <div class="color-mode-btn" data-mode="linear">Linear Gradient</div>
-            <div class="color-mode-btn" data-mode="radial">Radial Gradient</div>
-          </div>
-          <!-- Solid -->
-          <div id="dot-solid">
-            <div class="color-row">
-              <input type="color" id="dot-color" value="#000000" />
-              <input type="text" class="color-hex" id="dot-color-hex" value="#000000" maxlength="7" />
+          <div id="logo-controls" class="hidden">
+            <div class="auto-size-row" style="margin-top:12px">
+              <label class="toggle" title="Auto-size based on error correction level">
+                <input type="checkbox" id="logo-autosize" checked />
+                <span class="toggle-slider"></span>
+              </label>
+              <span style="font-size:.85rem">Auto-size based on EC level</span>
             </div>
-          </div>
-          <!-- Gradient -->
-          <div id="dot-gradient" class="grad-options hidden">
-            <div class="color-row">
-              <input type="color" id="dot-grad-c1" value="#6366f1" />
-              <input type="text" class="color-hex" id="dot-grad-c1-hex" value="#6366f1" maxlength="7" />
-            </div>
-            <div class="color-row" style="margin-top:6px">
-              <input type="color" id="dot-grad-c2" value="#10b981" />
-              <input type="text" class="color-hex" id="dot-grad-c2-hex" value="#10b981" maxlength="7" />
-            </div>
-            <div class="field" style="margin-top:8px" id="dot-grad-rotation-field">
-              <label>Rotation</label>
-              <div class="range-row">
-                <input type="range" id="dot-grad-rotation" min="0" max="360" step="15" value="0" />
-                <span class="range-val" id="dot-grad-rotation-val">0°</span>
+
+            <div id="logo-manual-size" class="hidden">
+              <div class="field" style="margin-top:10px">
+                <label for="logo-size">Logo Size (% of QR)</label>
+                <div class="range-row">
+                  <input type="range" id="logo-size" min="5" max="50" step="1" value="25" />
+                  <span class="range-val" id="logo-size-val">25%</span>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <!-- 4. Corner Style -->
-    <div class="panel" style="margin-bottom:16px">
-      <div class="panel-title" data-panel="corners">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 3 3 6 3"/><polyline points="18 3 21 3 21 6"/><polyline points="21 18 21 21 18 21"/><polyline points="6 21 3 21 3 18"/></svg>
-        Corner Style &amp; Color
-        <span class="arrow">▼</span>
-      </div>
-      <div class="panel-body collapsed" id="panel-corners">
-        <div class="row2">
-          <div class="field">
-            <label>Corner Square</label>
-            <select id="corner-sq-style">
-              <option value="square">Square</option>
-              <option value="extra-rounded">Extra Rounded</option>
-              <option value="dot">Dot</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Corner Dot</label>
-            <select id="corner-dot-style">
-              <option value="square">Square</option>
-              <option value="dot">Dot</option>
-            </select>
-          </div>
-        </div>
-        <div class="field">
-          <label>Corner Square Color</label>
-          <div class="color-row">
-            <input type="color" id="corner-sq-color" value="#000000" />
-            <input type="text" class="color-hex" id="corner-sq-color-hex" value="#000000" maxlength="7" />
-          </div>
-        </div>
-        <div class="field">
-          <label>Corner Dot Color</label>
-          <div class="color-row">
-            <input type="color" id="corner-dot-color" value="#000000" />
-            <input type="text" class="color-hex" id="corner-dot-color-hex" value="#000000" maxlength="7" />
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 5. Background -->
-    <div class="panel" style="margin-bottom:16px">
-      <div class="panel-title" data-panel="background">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
-        Background
-        <span class="arrow">▼</span>
-      </div>
-      <div class="panel-body collapsed" id="panel-background">
-        <div class="field">
-          <label>Background Mode</label>
-          <div class="color-mode" id="bg-color-mode">
-            <div class="color-mode-btn active" data-mode="solid">Solid</div>
-            <div class="color-mode-btn" data-mode="linear">Linear Gradient</div>
-            <div class="color-mode-btn" data-mode="transparent">Transparent</div>
-          </div>
-          <div id="bg-solid">
-            <div class="color-row">
-              <input type="color" id="bg-color" value="#ffffff" />
-              <input type="text" class="color-hex" id="bg-color-hex" value="#ffffff" maxlength="7" />
-            </div>
-          </div>
-          <div id="bg-gradient" class="grad-options hidden">
-            <div class="color-row">
-              <input type="color" id="bg-grad-c1" value="#ffffff" />
-              <input type="text" class="color-hex" id="bg-grad-c1-hex" value="#ffffff" maxlength="7" />
-            </div>
-            <div class="color-row" style="margin-top:6px">
-              <input type="color" id="bg-grad-c2" value="#e0e7ff" />
-              <input type="text" class="color-hex" id="bg-grad-c2-hex" value="#e0e7ff" maxlength="7" />
-            </div>
-            <div class="field" style="margin-top:8px">
-              <label>Rotation</label>
-              <div class="range-row">
-                <input type="range" id="bg-grad-rotation" min="0" max="360" step="15" value="0" />
-                <span class="range-val" id="bg-grad-rotation-val">0°</span>
-              </div>
-            </div>
-          </div>
-          <div id="bg-transparent-note" class="hidden">
-            <small class="hint" style="color:var(--success)">Background will be transparent. Best used with SVG or PNG exports.</small>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 6. Logo -->
-    <div class="panel" style="margin-bottom:16px">
-      <div class="panel-title" data-panel="logo">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-        Logo / Image
-        <span class="arrow">▼</span>
-      </div>
-      <div class="panel-body collapsed" id="panel-logo">
-        <label class="logo-upload" id="logo-upload-area">
-          <input type="file" id="logo-file" accept="image/*" />
-          <img id="logoPreview" alt="Logo preview" />
-          <div id="logo-placeholder">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 8px;display:block;opacity:.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <div style="font-size:.85rem;color:var(--text2)">Click or drag to upload logo</div>
-            <div style="font-size:.72rem;color:var(--text2);margin-top:4px">PNG, JPG, SVG, WebP</div>
-          </div>
-          <button id="logo-remove" class="btn-remove hidden" onclick="removeLogo(event)">✕ Remove Logo</button>
-        </label>
-
-        <div id="logo-controls" class="hidden">
-          <div class="auto-size-row" style="margin-top:12px">
-            <label class="toggle" title="Auto-size based on error correction level">
-              <input type="checkbox" id="logo-autosize" checked />
-              <span class="toggle-slider"></span>
-            </label>
-            <span style="font-size:.85rem">Auto-size based on EC level</span>
-          </div>
-
-          <div id="logo-manual-size" class="hidden">
             <div class="field" style="margin-top:10px">
-              <label>Logo Size (% of QR)</label>
+              <label for="logo-margin">Logo Margin (px)</label>
               <div class="range-row">
-                <input type="range" id="logo-size" min="5" max="50" step="1" value="25" />
-                <span class="range-val" id="logo-size-val">25%</span>
+                <input type="range" id="logo-margin" min="0" max="20" step="1" value="5" />
+                <span class="range-val" id="logo-margin-val">5</span>
               </div>
             </div>
-          </div>
 
-          <div class="field" style="margin-top:10px">
-            <label>Logo Margin (px)</label>
-            <div class="range-row">
-              <input type="range" id="logo-margin" min="0" max="20" step="1" value="5" />
-              <span class="range-val" id="logo-margin-val">5</span>
+            <div class="field">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                <input type="checkbox" id="logo-hide-bg" checked />
+                Hide background dots behind logo
+              </label>
             </div>
           </div>
+        </div>
+      </div>
 
+      <!-- 7. Download -->
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-title open" data-panel="download">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Download
+          <span class="arrow">▼</span>
+        </div>
+        <div class="panel-body" id="panel-download">
           <div class="field">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-              <input type="checkbox" id="logo-hide-bg" checked />
-              Hide background dots behind logo
-            </label>
+            <label for="dl-name">File Name</label>
+            <input type="text" id="dl-name" value="qrcode" />
+          </div>
+          <div class="download-row">
+            <button class="dl-btn svg-btn" onclick="download('svg')">
+              <span class="ext">SVG</span>
+              <span style="font-size:.7rem;color:var(--text2)">Lossless</span>
+            </button>
+            <button class="dl-btn png-btn" onclick="download('png')">
+              <span class="ext">PNG</span>
+              <span style="font-size:.7rem;color:var(--text2)">Transparent</span>
+            </button>
+            <button class="dl-btn jpg-btn" onclick="download('jpeg')">
+              <span class="ext">JPG</span>
+              <span style="font-size:.7rem;color:var(--text2)">Compact</span>
+            </button>
+          </div>
+          <small class="hint" style="margin-top:8px;display:block">SVG = infinite resolution, best for print. PNG =
+            transparency support. JPG = smallest file size.</small>
+        </div>
+      </div>
+
+    </div><!-- /controls -->
+
+    <!-- ── Right: Preview ── -->
+    <div class="preview-panel">
+      <div class="panel">
+        <div class="panel-title" style="cursor:default">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          Live Preview
+        </div>
+        <div class="preview-inner">
+          <div id="qr-canvas-wrapper"></div>
+          <div class="preview-info">
+            <div class="preview-badge">&#10003; Scannable QR Code</div>
+            <div style="margin-top:10px">
+              Size: <strong id="info-size">300×300</strong> &nbsp;·&nbsp;
+              EC: <strong id="info-ec">Q</strong> &nbsp;·&nbsp;
+              Format: <strong id="info-format">URL</strong>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 7. Download -->
-    <div class="panel" style="margin-bottom:16px">
-      <div class="panel-title open" data-panel="download">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Download
-        <span class="arrow">▼</span>
-      </div>
-      <div class="panel-body" id="panel-download">
-        <div class="field">
-          <label>File Name</label>
-          <input type="text" id="dl-name" value="qrcode" />
-        </div>
-        <div class="download-row">
-          <button class="dl-btn svg-btn" onclick="download('svg')">
-            <span class="ext">SVG</span>
-            <span style="font-size:.7rem;color:var(--text2)">Lossless</span>
-          </button>
-          <button class="dl-btn png-btn" onclick="download('png')">
-            <span class="ext">PNG</span>
-            <span style="font-size:.7rem;color:var(--text2)">Transparent</span>
-          </button>
-          <button class="dl-btn jpg-btn" onclick="download('jpeg')">
-            <span class="ext">JPG</span>
-            <span style="font-size:.7rem;color:var(--text2)">Compact</span>
-          </button>
-        </div>
-        <small class="hint" style="margin-top:8px;display:block">SVG = infinite resolution, best for print. PNG = transparency support. JPG = smallest file size.</small>
-      </div>
-    </div>
+  </main>
 
-  </div><!-- /controls -->
-
-  <!-- ── Right: Preview ── -->
-  <div class="preview-panel">
-    <div class="panel">
-      <div class="panel-title" style="cursor:default">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-        Live Preview
-      </div>
-      <div class="preview-inner">
-        <div id="qr-canvas-wrapper"></div>
-        <div class="preview-info">
-          <div class="preview-badge">&#10003; Scannable QR Code</div>
-          <div style="margin-top:10px">
-            Size: <strong id="info-size">300×300</strong> &nbsp;·&nbsp;
-            EC: <strong id="info-ec">Q</strong> &nbsp;·&nbsp;
-            Format: <strong id="info-format">URL</strong>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-</main>
-
-<script>
-/* ═══════════════════════════════════════════════════════════
-   STATE
-═══════════════════════════════════════════════════════════ */
-const state = {
-  type: 'url',
-  size: 300,
-  margin: 10,
-  ec: 'Q',
-  dotStyle: 'square',
-  dotColorMode: 'solid',
-  dotColor: '#000000',
-  dotGradC1: '#6366f1',
-  dotGradC2: '#10b981',
-  dotGradRotation: 0,
-  dotGradType: 'linear',
-  cornerSqStyle: 'square',
-  cornerDotStyle: 'square',
-  cornerSqColor: '#000000',
-  cornerDotColor: '#000000',
-  bgColorMode: 'solid',
-  bgColor: '#ffffff',
-  bgGradC1: '#ffffff',
-  bgGradC2: '#e0e7ff',
-  bgGradRotation: 0,
-  logoDataUrl: null,
-  logoAutoSize: true,
-  logoSize: 0.25,
-  logoMargin: 5,
-  logoHideBg: true,
-};
-
-/* ═══════════════════════════════════════════════════════════
-   QR CODE INSTANCE
-═══════════════════════════════════════════════════════════ */
-let qrCode = new QRCodeStyling(buildConfig());
-
-const wrapper = document.getElementById('qr-canvas-wrapper');
-qrCode.append(wrapper);
-
-/* ═══════════════════════════════════════════════════════════
-   BUILD CONFIG
-═══════════════════════════════════════════════════════════ */
-function buildConfig() {
-  const data = getData();
-
-  // Dots options
-  const dotsOptions = { type: state.dotStyle };
-  if (state.dotColorMode === 'solid') {
-    dotsOptions.color = state.dotColor;
-    dotsOptions.gradient = null; // Fix: Explicitly clear gradient when switching to solid
-  } else {
-    dotsOptions.gradient = buildGradient(
-      state.dotGradType, state.dotGradRotation,
-      state.dotGradC1, state.dotGradC2
-    );
-  }
-
-  // Corner square options
-  const cornersSquareOptions = {
-    type: state.cornerSqStyle,
-    color: state.cornerSqColor,
-  };
-
-  // Corner dot options
-  const cornersDotOptions = {
-    type: state.cornerDotStyle,
-    color: state.cornerDotColor,
-  };
-
-  // Background options
-  const backgroundOptions = {};
-  if (state.bgColorMode === 'transparent') {
-    // Fix: explicitly set transparent color and clear gradient
-    backgroundOptions.color = 'transparent';
-    backgroundOptions.gradient = null;
-  } else if (state.bgColorMode === 'solid') {
-    backgroundOptions.color = state.bgColor;
-    backgroundOptions.gradient = null; // Fix: explicitly clear gradient when switching to solid
-  } else {
-    // linear gradient
-    backgroundOptions.gradient = buildGradient(
-      'linear', state.bgGradRotation,
-      state.bgGradC1, state.bgGradC2
-    );
-  }
-
-  // Image / logo — only include when a logo is actually loaded
-  const config = {
-    width: state.size,
-    height: state.size,
-    data,
-    margin: state.margin,
-    qrOptions: { errorCorrectionLevel: state.ec },
-    dotsOptions,
-    cornersSquareOptions,
-    cornersDotOptions,
-    backgroundOptions,
-  };
-
-  if (state.logoDataUrl) {
-    config.image = state.logoDataUrl;
-    config.imageOptions = {
-      hideBackgroundDots: state.logoHideBg,
-      imageSize: getLogoSize(),
-      margin: state.logoMargin,
-      crossOrigin: 'anonymous',
+  <script>
+    /* ═══════════════════════════════════════════════════════════
+       STATE
+    ═══════════════════════════════════════════════════════════ */
+    const state = {
+      type: 'url',
+      size: 300,
+      margin: 10,
+      ec: 'Q',
+      dotStyle: 'square',
+      dotColorMode: 'solid',
+      dotColor: '#000000',
+      dotGradC1: '#6366f1',
+      dotGradC2: '#10b981',
+      dotGradRotation: 0,
+      dotGradType: 'linear',
+      cornerSqStyle: 'square',
+      cornerDotStyle: 'square',
+      cornerSqColor: '#000000',
+      cornerDotColor: '#000000',
+      bgColorMode: 'solid',
+      bgColor: '#ffffff',
+      bgGradC1: '#ffffff',
+      bgGradC2: '#e0e7ff',
+      bgGradRotation: 0,
+      logoDataUrl: null,
+      logoAutoSize: true,
+      logoSize: 0.25,
+      logoMargin: 5,
+      logoHideBg: true,
     };
-  } else {
-    config.image = '';
-  }
 
-  return config;
-}
+    /* ═══════════════════════════════════════════════════════════
+       QR CODE INSTANCE
+    ═══════════════════════════════════════════════════════════ */
+    let qrCode = new QRCodeStyling(buildConfig());
 
-function buildGradient(type, rotation, c1, c2) {
-  return {
-    type,
-    rotation: rotation * Math.PI / 180,
-    colorStops: [
-      { offset: 0, color: c1 },
-      { offset: 1, color: c2 },
-    ],
-  };
-}
+    const wrapper = document.getElementById('qr-canvas-wrapper');
+    qrCode.append(wrapper);
 
-function getLogoSize() {
-  if (!state.logoDataUrl) return 0.4;
-  if (state.logoAutoSize) {
-    return { L: 0.2, M: 0.3, Q: 0.35, H: 0.4 }[state.ec] ?? 0.3;
-  }
-  return state.logoSize;
-}
+    /* ═══════════════════════════════════════════════════════════
+       BUILD CONFIG
+    ═══════════════════════════════════════════════════════════ */
+    function buildConfig() {
+      const data = getData();
 
-/* ═══════════════════════════════════════════════════════════
-   GET DATA STRING
-═══════════════════════════════════════════════════════════ */
-function getData() {
-  const t = state.type;
-  const v = elId => document.getElementById(elId)?.value?.trim() || '';
+      // Dots options
+      const dotsOptions = { type: state.dotStyle };
+      if (state.dotColorMode === 'solid') {
+        dotsOptions.color = state.dotColor;
+        dotsOptions.gradient = null; // Fix: Explicitly clear gradient when switching to solid
+      } else {
+        dotsOptions.gradient = buildGradient(
+          state.dotGradType, state.dotGradRotation,
+          state.dotGradC1, state.dotGradC2
+        );
+      }
 
-  if (t === 'url')   return v('url-input') || 'https://example.com';
-  if (t === 'text')  return v('text-input') || 'Hello, World!';
-  if (t === 'phone') return `tel:${v('phone-input')}`;
-  if (t === 'email') {
-    let s = `mailto:${v('email-addr')}`;
-    const sub = v('email-subject'), body = v('email-body');
-    const params = [];
-    if (sub) params.push(`subject=${encodeURIComponent(sub)}`);
-    if (body) params.push(`body=${encodeURIComponent(body)}`);
-    if (params.length) s += '?' + params.join('&');
-    return s;
-  }
-  if (t === 'sms') {
-    const num = v('sms-number'), msg = v('sms-body');
-    return msg ? `sms:${num}?body=${encodeURIComponent(msg)}` : `sms:${num}`;
-  }
-  if (t === 'wifi') {
-    const ssid = v('wifi-ssid'), pass = v('wifi-pass');
-    const enc = document.getElementById('wifi-enc').value;
-    const hidden = document.getElementById('wifi-hidden').checked ? 'true' : 'false';
-    return `WIFI:T:${enc};S:${ssid};P:${pass};H:${hidden};;`;
-  }
-  if (t === 'vcard') {
-    const fn = `${v('vc-first')} ${v('vc-last')}`.trim();
-    const lines = [
-      'BEGIN:VCARD', 'VERSION:3.0',
-      `FN:${fn}`,
-      `N:${v('vc-last')};${v('vc-first')};;;`,
-    ];
-    if (v('vc-phone'))  lines.push(`TEL;TYPE=WORK,VOICE:${v('vc-phone')}`);
-    if (v('vc-mobile')) lines.push(`TEL;TYPE=CELL:${v('vc-mobile')}`);
-    if (v('vc-email'))  lines.push(`EMAIL:${v('vc-email')}`);
-    if (v('vc-org'))    lines.push(`ORG:${v('vc-org')}`);
-    if (v('vc-title'))  lines.push(`TITLE:${v('vc-title')}`);
-    if (v('vc-url'))    lines.push(`URL:${v('vc-url')}`);
-    if (v('vc-addr'))   lines.push(`ADR:;;${v('vc-addr')};;;;`);
-    lines.push('END:VCARD');
-    return lines.join('\n');
-  }
-  return '';
-}
+      // Corner square options
+      const cornersSquareOptions = {
+        type: state.cornerSqStyle,
+        color: state.cornerSqColor,
+      };
 
-/* ═══════════════════════════════════════════════════════════
-   UPDATE QR
-═══════════════════════════════════════════════════════════ */
-let updateTimer = null;
-function scheduleUpdate() {
-  clearTimeout(updateTimer);
-  updateTimer = setTimeout(updateQR, 120);
-}
+      // Corner dot options
+      const cornersDotOptions = {
+        type: state.cornerDotStyle,
+        color: state.cornerDotColor,
+      };
 
-function updateQR() {
-  qrCode.update(buildConfig());
-  updateInfoBar();
-}
+      // Background options
+      const backgroundOptions = {};
+      if (state.bgColorMode === 'transparent') {
+        // Fix: explicitly set transparent color and clear gradient
+        backgroundOptions.color = 'transparent';
+        backgroundOptions.gradient = null;
+      } else if (state.bgColorMode === 'solid') {
+        backgroundOptions.color = state.bgColor;
+        backgroundOptions.gradient = null; // Fix: explicitly clear gradient when switching to solid
+      } else {
+        // linear gradient
+        backgroundOptions.gradient = buildGradient(
+          'linear', state.bgGradRotation,
+          state.bgGradC1, state.bgGradC2
+        );
+      }
 
-function updateInfoBar() {
-  document.getElementById('info-size').textContent = `${state.size}×${state.size}`;
-  document.getElementById('info-ec').textContent = state.ec;
-  document.getElementById('info-format').textContent = state.type.toUpperCase();
-}
+      // Image / logo — only include when a logo is actually loaded
+      const config = {
+        width: state.size,
+        height: state.size,
+        data,
+        margin: state.margin,
+        qrOptions: { errorCorrectionLevel: state.ec },
+        dotsOptions,
+        cornersSquareOptions,
+        cornersDotOptions,
+        backgroundOptions,
+      };
 
-/* ═══════════════════════════════════════════════════════════
-   DOWNLOAD
-═══════════════════════════════════════════════════════════ */
-function download(ext) {
-  const name = document.getElementById('dl-name').value.trim() || 'qrcode';
-  qrCode.download({ name, extension: ext });
-}
+      if (state.logoDataUrl) {
+        config.image = state.logoDataUrl;
+        config.imageOptions = {
+          hideBackgroundDots: state.logoHideBg,
+          imageSize: getLogoSize(),
+          margin: state.logoMargin,
+          crossOrigin: 'anonymous',
+        };
+      } else {
+        config.image = '';
+      }
 
-/* ═══════════════════════════════════════════════════════════
-   LOGO HANDLING
-═══════════════════════════════════════════════════════════ */
-document.getElementById('logo-file').addEventListener('change', function(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    state.logoDataUrl = ev.target.result;
-    const img = document.getElementById('logoPreview');
-    img.src = state.logoDataUrl;
-    img.style.display = 'block';
-    document.getElementById('logo-placeholder').style.display = 'none';
-    document.getElementById('logo-remove').classList.remove('hidden');
-    document.getElementById('logo-controls').classList.remove('hidden');
-    scheduleUpdate();
-  };
-  reader.readAsDataURL(file);
-});
-
-function removeLogo(e) {
-  e.preventDefault();
-  e.stopPropagation();
-  state.logoDataUrl = null;
-  document.getElementById('logo-file').value = '';
-  const img = document.getElementById('logoPreview');
-  img.style.display = 'none';
-  img.src = '';
-  document.getElementById('logo-placeholder').style.display = 'block';
-  document.getElementById('logo-remove').classList.add('hidden');
-  document.getElementById('logo-controls').classList.add('hidden');
-  scheduleUpdate();
-}
-
-document.getElementById('logo-autosize').addEventListener('change', function() {
-  state.logoAutoSize = this.checked;
-  document.getElementById('logo-manual-size').classList.toggle('hidden', this.checked);
-  scheduleUpdate();
-});
-
-document.getElementById('logo-size').addEventListener('input', function() {
-  state.logoSize = this.value / 100;
-  document.getElementById('logo-size-val').textContent = this.value + '%';
-  scheduleUpdate();
-});
-
-document.getElementById('logo-margin').addEventListener('input', function() {
-  state.logoMargin = +this.value;
-  document.getElementById('logo-margin-val').textContent = this.value;
-  scheduleUpdate();
-});
-
-document.getElementById('logo-hide-bg').addEventListener('change', function() {
-  state.logoHideBg = this.checked;
-  scheduleUpdate();
-});
-
-/* ═══════════════════════════════════════════════════════════
-   PANEL ACCORDION
-═══════════════════════════════════════════════════════════ */
-document.querySelectorAll('.panel-title[data-panel]').forEach(title => {
-  title.addEventListener('click', () => {
-    const panelId = 'panel-' + title.dataset.panel;
-    const body = document.getElementById(panelId);
-    if (!body) return;
-    const open = !body.classList.contains('collapsed');
-    body.classList.toggle('collapsed', open);
-    title.classList.toggle('open', !open);
-  });
-});
-
-/* ═══════════════════════════════════════════════════════════
-   CONTENT TYPE TABS
-═══════════════════════════════════════════════════════════ */
-document.querySelectorAll('.type-tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    state.type = tab.dataset.type;
-    document.querySelectorAll('.type-form').forEach(f => f.classList.add('hidden'));
-    document.getElementById('form-' + state.type).classList.remove('hidden');
-    scheduleUpdate();
-  });
-});
-
-/* ═══════════════════════════════════════════════════════════
-   LIVE INPUT LISTENERS (content)
-═══════════════════════════════════════════════════════════ */
-[
-  'url-input','text-input','email-addr','email-subject','email-body',
-  'phone-input','sms-number','sms-body',
-  'wifi-ssid','wifi-pass','wifi-enc','wifi-hidden',
-  'vc-first','vc-last','vc-phone','vc-mobile','vc-email',
-  'vc-org','vc-title','vc-url','vc-addr',
-].forEach(id => {
-  const el = document.getElementById(id);
-  if (el) el.addEventListener('input', scheduleUpdate);
-  if (el) el.addEventListener('change', scheduleUpdate);
-});
-
-/* ═══════════════════════════════════════════════════════════
-   QR SETTINGS
-═══════════════════════════════════════════════════════════ */
-linkRange('qr-size', 'qr-size-val', v => { state.size = v; }, '');
-linkRange('qr-margin', 'qr-margin-val', v => { state.margin = v; }, '');
-
-document.querySelectorAll('.ec-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.ec-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.ec = btn.dataset.ec;
-    scheduleUpdate();
-  });
-});
-
-/* ═══════════════════════════════════════════════════════════
-   DOT STYLE
-═══════════════════════════════════════════════════════════ */
-document.querySelectorAll('#dot-styles .style-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#dot-styles .style-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.dotStyle = btn.dataset.style;
-    scheduleUpdate();
-  });
-});
-
-/* ═══════════════════════════════════════════════════════════
-   DOT COLOR MODE
-═══════════════════════════════════════════════════════════ */
-setupColorMode('dot-color-mode', mode => {
-  state.dotColorMode = mode;
-  const isGrad = mode !== 'solid';
-  document.getElementById('dot-solid').classList.toggle('hidden', isGrad);
-  document.getElementById('dot-gradient').classList.toggle('hidden', !isGrad);
-  document.getElementById('dot-grad-rotation-field').classList.toggle('hidden', mode === 'radial');
-  if (isGrad) state.dotGradType = mode;
-  scheduleUpdate();
-});
-
-// Dot solid color
-linkColor('dot-color', 'dot-color-hex', v => { state.dotColor = v; });
-
-// Dot gradient
-linkColor('dot-grad-c1', 'dot-grad-c1-hex', v => { state.dotGradC1 = v; });
-linkColor('dot-grad-c2', 'dot-grad-c2-hex', v => { state.dotGradC2 = v; });
-linkRange('dot-grad-rotation', 'dot-grad-rotation-val', v => { state.dotGradRotation = v; }, '°');
-
-/* ═══════════════════════════════════════════════════════════
-   CORNER CONTROLS
-═══════════════════════════════════════════════════════════ */
-document.getElementById('corner-sq-style').addEventListener('change', function() {
-  state.cornerSqStyle = this.value; scheduleUpdate();
-});
-document.getElementById('corner-dot-style').addEventListener('change', function() {
-  state.cornerDotStyle = this.value; scheduleUpdate();
-});
-linkColor('corner-sq-color', 'corner-sq-color-hex', v => { state.cornerSqColor = v; });
-linkColor('corner-dot-color', 'corner-dot-color-hex', v => { state.cornerDotColor = v; });
-
-/* ═══════════════════════════════════════════════════════════
-   BACKGROUND COLOR MODE
-═══════════════════════════════════════════════════════════ */
-setupColorMode('bg-color-mode', mode => {
-  state.bgColorMode = mode;
-  document.getElementById('bg-solid').classList.toggle('hidden', mode !== 'solid');
-  document.getElementById('bg-gradient').classList.toggle('hidden', mode !== 'linear');
-  document.getElementById('bg-transparent-note').classList.toggle('hidden', mode !== 'transparent');
-  // Show checkerboard in preview when transparent so it's visually clear it worked
-  document.getElementById('qr-canvas-wrapper').classList.toggle('transparent-bg', mode === 'transparent');
-  scheduleUpdate();
-});
-linkColor('bg-color', 'bg-color-hex', v => { state.bgColor = v; });
-linkColor('bg-grad-c1', 'bg-grad-c1-hex', v => { state.bgGradC1 = v; });
-linkColor('bg-grad-c2', 'bg-grad-c2-hex', v => { state.bgGradC2 = v; });
-linkRange('bg-grad-rotation', 'bg-grad-rotation-val', v => { state.bgGradRotation = v; }, '°');
-
-/* ═══════════════════════════════════════════════════════════
-   THEME TOGGLE
-═══════════════════════════════════════════════════════════ */
-let dark = true;
-document.getElementById('themeToggle').addEventListener('click', () => {
-  dark = !dark;
-  document.body.classList.toggle('light', !dark);
-  document.getElementById('themeToggle').textContent = dark ? '☀ Light mode' : '☾ Dark mode';
-});
-
-/* ═══════════════════════════════════════════════════════════
-   HELPERS
-═══════════════════════════════════════════════════════════ */
-function id(i) { return document.getElementById(i); }
-
-function linkRange(rangeId, valId, setter, suffix) {
-  const el = id(rangeId);
-  if (!el) return;
-  el.addEventListener('input', function() {
-    id(valId).textContent = this.value + suffix;
-    setter(+this.value);
-    scheduleUpdate();
-  });
-}
-
-function linkColor(colorId, hexId, setter) {
-  const picker = id(colorId), hex = id(hexId);
-  if (!picker || !hex) return;
-  picker.addEventListener('input', function() {
-    hex.value = this.value;
-    setter(this.value);
-    scheduleUpdate();
-  });
-  hex.addEventListener('input', function() {
-    let val = this.value.trim();
-    if (!val.startsWith('#')) val = '#' + val;
-    // expand 3-digit hex to 6-digit hex
-    if (/^#[0-9a-fA-F]{3}$/.test(val)) {
-      val = '#' + val[1] + val[1] + val[2] + val[2] + val[3] + val[3];
+      return config;
     }
-    if (/^#[0-9a-fA-F]{6}$/.test(val)) {
-      picker.value = val;
-      setter(val);
+
+    function buildGradient(type, rotation, c1, c2) {
+      return {
+        type,
+        rotation: rotation * Math.PI / 180,
+        colorStops: [
+          { offset: 0, color: c1 },
+          { offset: 1, color: c2 },
+        ],
+      };
+    }
+
+    function getLogoSize() {
+      if (!state.logoDataUrl) return 0.4;
+      if (state.logoAutoSize) {
+        return { L: 0.2, M: 0.3, Q: 0.35, H: 0.4 }[state.ec] ?? 0.3;
+      }
+      return state.logoSize;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       GET DATA STRING
+    ═══════════════════════════════════════════════════════════ */
+    function getData() {
+      const t = state.type;
+      const v = elId => document.getElementById(elId)?.value?.trim() || '';
+
+      if (t === 'url') {
+        let val = v('url-input') || 'https://example.com';
+        if (val !== 'https://example.com' && !/^https?:\/\//i.test(val)) {
+          val = 'https://' + val;
+        }
+        return val;
+      }
+      if (t === 'text') return v('text-input') || 'Hello, World!';
+      if (t === 'phone') return `tel:${v('phone-input')}`;
+      if (t === 'email') {
+        let s = `mailto:${v('email-addr')}`;
+        const sub = v('email-subject'), body = v('email-body');
+        const params = [];
+        if (sub) params.push(`subject=${encodeURIComponent(sub)}`);
+        if (body) params.push(`body=${encodeURIComponent(body)}`);
+        if (params.length) s += '?' + params.join('&');
+        return s;
+      }
+      if (t === 'sms') {
+        const num = v('sms-number'), msg = v('sms-body');
+        return msg ? `sms:${num}?body=${encodeURIComponent(msg)}` : `sms:${num}`;
+      }
+      if (t === 'wifi') {
+        const escapeWifi = str => str.replace(/([\\;:,])/g, '\\$1');
+        const ssid = escapeWifi(v('wifi-ssid'));
+        const pass = escapeWifi(v('wifi-pass'));
+        const enc = document.getElementById('wifi-enc').value;
+        const hidden = document.getElementById('wifi-hidden').checked ? 'true' : 'false';
+        return `WIFI:T:${enc};S:${ssid};P:${pass};H:${hidden};;`;
+      }
+      if (t === 'vcard') {
+        const fn = `${v('vc-first')} ${v('vc-last')}`.trim();
+        const lines = [
+          'BEGIN:VCARD', 'VERSION:3.0',
+          `FN:${fn}`,
+          `N:${v('vc-last')};${v('vc-first')};;;`,
+        ];
+        if (v('vc-phone')) lines.push(`TEL;TYPE=WORK,VOICE:${v('vc-phone')}`);
+        if (v('vc-mobile')) lines.push(`TEL;TYPE=CELL:${v('vc-mobile')}`);
+        if (v('vc-email')) lines.push(`EMAIL:${v('vc-email')}`);
+        if (v('vc-org')) lines.push(`ORG:${v('vc-org')}`);
+        if (v('vc-title')) lines.push(`TITLE:${v('vc-title')}`);
+        if (v('vc-url')) lines.push(`URL:${v('vc-url')}`);
+        if (v('vc-addr')) lines.push(`ADR:;;${v('vc-addr')};;;;`);
+        lines.push('END:VCARD');
+        return lines.join('\n');
+      }
+      return '';
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       UPDATE QR
+    ═══════════════════════════════════════════════════════════ */
+    let updateTimer = null;
+    function scheduleUpdate() {
+      clearTimeout(updateTimer);
+      updateTimer = setTimeout(updateQR, 120);
+    }
+
+    function updateQR() {
+      qrCode.update(buildConfig());
+      updateInfoBar();
+    }
+
+    function updateInfoBar() {
+      document.getElementById('info-size').textContent = `${state.size}×${state.size}`;
+      document.getElementById('info-ec').textContent = state.ec;
+      document.getElementById('info-format').textContent = state.type.toUpperCase();
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       DOWNLOAD
+    ═══════════════════════════════════════════════════════════ */
+    function download(ext) {
+      const name = document.getElementById('dl-name').value.trim() || 'qrcode';
+      qrCode.download({ name, extension: ext });
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       LOGO HANDLING
+    ═══════════════════════════════════════════════════════════ */
+    document.getElementById('logo-file').addEventListener('change', function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.logoDataUrl = ev.target.result;
+        const img = document.getElementById('logoPreview');
+        img.src = state.logoDataUrl;
+        img.style.display = 'block';
+        document.getElementById('logo-placeholder').style.display = 'none';
+        document.getElementById('logo-remove').classList.remove('hidden');
+        document.getElementById('logo-controls').classList.remove('hidden');
+        scheduleUpdate();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function removeLogo(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      state.logoDataUrl = null;
+      document.getElementById('logo-file').value = '';
+      const img = document.getElementById('logoPreview');
+      img.style.display = 'none';
+      img.src = '';
+      document.getElementById('logo-placeholder').style.display = 'block';
+      document.getElementById('logo-remove').classList.add('hidden');
+      document.getElementById('logo-controls').classList.add('hidden');
       scheduleUpdate();
     }
-  });
-}
 
-function setupColorMode(containerId, onChange) {
-  const btns = document.querySelectorAll(`#${containerId} .color-mode-btn`);
-  btns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      btns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      onChange(btn.dataset.mode);
+    document.getElementById('logo-autosize').addEventListener('change', function () {
+      state.logoAutoSize = this.checked;
+      document.getElementById('logo-manual-size').classList.toggle('hidden', this.checked);
+      scheduleUpdate();
     });
-  });
-}
 
-/* Initial render */
-updateInfoBar();
-</script>
+    document.getElementById('logo-size').addEventListener('input', function () {
+      state.logoSize = this.value / 100;
+      document.getElementById('logo-size-val').textContent = this.value + '%';
+      scheduleUpdate();
+    });
+
+    document.getElementById('logo-margin').addEventListener('input', function () {
+      state.logoMargin = +this.value;
+      document.getElementById('logo-margin-val').textContent = this.value;
+      scheduleUpdate();
+    });
+
+    document.getElementById('logo-hide-bg').addEventListener('change', function () {
+      state.logoHideBg = this.checked;
+      scheduleUpdate();
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       PANEL ACCORDION
+    ═══════════════════════════════════════════════════════════ */
+    document.querySelectorAll('.panel-title[data-panel]').forEach(title => {
+      title.addEventListener('click', () => {
+        const panelId = 'panel-' + title.dataset.panel;
+        const body = document.getElementById(panelId);
+        if (!body) return;
+        const open = !body.classList.contains('collapsed');
+        body.classList.toggle('collapsed', open);
+        title.classList.toggle('open', !open);
+      });
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       CONTENT TYPE TABS
+    ═══════════════════════════════════════════════════════════ */
+    document.querySelectorAll('.type-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        state.type = tab.dataset.type;
+        document.querySelectorAll('.type-form').forEach(f => f.classList.add('hidden'));
+        const activeForm = document.getElementById('form-' + state.type);
+        activeForm.classList.remove('hidden');
+
+        // Auto-focus first input/textarea on tab switch
+        const firstInput = activeForm.querySelector('input, textarea');
+        if (firstInput) {
+          // Add a small timeout so the display clears up before focusing
+          setTimeout(() => firstInput.focus(), 50);
+        }
+
+        scheduleUpdate();
+      });
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       LIVE INPUT LISTENERS (content)
+    ═══════════════════════════════════════════════════════════ */
+    [
+      'url-input', 'text-input', 'email-addr', 'email-subject', 'email-body',
+      'phone-input', 'sms-number', 'sms-body',
+      'wifi-ssid', 'wifi-pass', 'wifi-enc', 'wifi-hidden',
+      'vc-first', 'vc-last', 'vc-phone', 'vc-mobile', 'vc-email',
+      'vc-org', 'vc-title', 'vc-url', 'vc-addr',
+    ].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', scheduleUpdate);
+      if (el) el.addEventListener('change', scheduleUpdate);
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       QR SETTINGS
+    ═══════════════════════════════════════════════════════════ */
+    linkRange('qr-size', 'qr-size-val', v => { state.size = v; }, '');
+    linkRange('qr-margin', 'qr-margin-val', v => { state.margin = v; }, '');
+
+    document.querySelectorAll('.ec-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.ec-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.ec = btn.dataset.ec;
+        scheduleUpdate();
+      });
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       DOT STYLE
+    ═══════════════════════════════════════════════════════════ */
+    document.querySelectorAll('#dot-styles .style-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#dot-styles .style-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.dotStyle = btn.dataset.style;
+        scheduleUpdate();
+      });
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       DOT COLOR MODE
+    ═══════════════════════════════════════════════════════════ */
+    setupColorMode('dot-color-mode', mode => {
+      state.dotColorMode = mode;
+      const isGrad = mode !== 'solid';
+      document.getElementById('dot-solid').classList.toggle('hidden', isGrad);
+      document.getElementById('dot-gradient').classList.toggle('hidden', !isGrad);
+      document.getElementById('dot-grad-rotation-field').classList.toggle('hidden', mode === 'radial');
+      if (isGrad) state.dotGradType = mode;
+      scheduleUpdate();
+    });
+
+    // Dot solid color
+    linkColor('dot-color', 'dot-color-hex', v => { state.dotColor = v; });
+
+    // Dot gradient
+    linkColor('dot-grad-c1', 'dot-grad-c1-hex', v => { state.dotGradC1 = v; });
+    linkColor('dot-grad-c2', 'dot-grad-c2-hex', v => { state.dotGradC2 = v; });
+    linkRange('dot-grad-rotation', 'dot-grad-rotation-val', v => { state.dotGradRotation = v; }, '°');
+
+    /* ═══════════════════════════════════════════════════════════
+       CORNER CONTROLS
+    ═══════════════════════════════════════════════════════════ */
+    document.getElementById('corner-sq-style').addEventListener('change', function () {
+      state.cornerSqStyle = this.value; scheduleUpdate();
+    });
+    document.getElementById('corner-dot-style').addEventListener('change', function () {
+      state.cornerDotStyle = this.value; scheduleUpdate();
+    });
+    linkColor('corner-sq-color', 'corner-sq-color-hex', v => { state.cornerSqColor = v; });
+    linkColor('corner-dot-color', 'corner-dot-color-hex', v => { state.cornerDotColor = v; });
+
+    /* ═══════════════════════════════════════════════════════════
+       BACKGROUND COLOR MODE
+    ═══════════════════════════════════════════════════════════ */
+    setupColorMode('bg-color-mode', mode => {
+      state.bgColorMode = mode;
+      document.getElementById('bg-solid').classList.toggle('hidden', mode !== 'solid');
+      document.getElementById('bg-gradient').classList.toggle('hidden', mode !== 'linear');
+      document.getElementById('bg-transparent-note').classList.toggle('hidden', mode !== 'transparent');
+      // Show checkerboard in preview when transparent so it's visually clear it worked
+      document.getElementById('qr-canvas-wrapper').classList.toggle('transparent-bg', mode === 'transparent');
+      scheduleUpdate();
+    });
+    linkColor('bg-color', 'bg-color-hex', v => { state.bgColor = v; });
+    linkColor('bg-grad-c1', 'bg-grad-c1-hex', v => { state.bgGradC1 = v; });
+    linkColor('bg-grad-c2', 'bg-grad-c2-hex', v => { state.bgGradC2 = v; });
+    linkRange('bg-grad-rotation', 'bg-grad-rotation-val', v => { state.bgGradRotation = v; }, '°');
+
+    /* ═══════════════════════════════════════════════════════════
+       THEME TOGGLE
+    ═══════════════════════════════════════════════════════════ */
+    let dark = true;
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      dark = !dark;
+      document.body.classList.toggle('light', !dark);
+      document.getElementById('themeToggle').textContent = dark ? '☀ Light mode' : '☾ Dark mode';
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       HELPERS
+    ═══════════════════════════════════════════════════════════ */
+    function id(i) { return document.getElementById(i); }
+
+    function linkRange(rangeId, valId, setter, suffix) {
+      const el = id(rangeId);
+      if (!el) return;
+      el.addEventListener('input', function () {
+        id(valId).textContent = this.value + suffix;
+        setter(+this.value);
+        scheduleUpdate();
+      });
+    }
+
+    function linkColor(colorId, hexId, setter) {
+      const picker = id(colorId), hex = id(hexId);
+      if (!picker || !hex) return;
+      picker.addEventListener('input', function () {
+        hex.value = this.value;
+        setter(this.value);
+        scheduleUpdate();
+      });
+      hex.addEventListener('input', function () {
+        let val = this.value.trim();
+        if (!val.startsWith('#')) val = '#' + val;
+        // expand 3-digit hex to 6-digit hex
+        if (/^#[0-9a-fA-F]{3}$/.test(val)) {
+          val = '#' + val[1] + val[1] + val[2] + val[2] + val[3] + val[3];
+        }
+        if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+          picker.value = val;
+          setter(val);
+          scheduleUpdate();
+        }
+      });
+    }
+
+    function setupColorMode(containerId, onChange) {
+      const btns = document.querySelectorAll(`#${containerId} .color-mode-btn`);
+      btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          btns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          onChange(btn.dataset.mode);
+        });
+      });
+    }
+
+    /* Initial render */
+    updateInfoBar();
+  </script>
 </body>
+
 </html>
